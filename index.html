@@ -64,7 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .xpt{color:var(--lebFg)}
 .lvh{background:var(--lebBg);color:var(--lebFg);border-radius:24px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .lva{position:relative}.lva .axo{width:140px}.lvn.lvbig{position:absolute;right:-18px;top:-6px;width:50px;height:50px;font-size:23px;border:4px solid var(--lebBg);background:#6544b8;color:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25)}
-.lvh h2{margin:0;font-size:30px;line-height:1.1}.lvh p{margin:0;font-weight:700}
+.lvh h2{margin:0;font-size:30px;line-height:1.1}.lvt{display:flex;align-items:center;gap:10px}.med.top{filter:drop-shadow(0 0 5px #ffd23f)}.lvl .med{margin-left:-4px}.lvh p{margin:0;font-weight:700}
 .lvb.wide{width:100%;flex:none;height:12px;background:var(--panel)}
 .lvr{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700}
 .nxa{width:100%;display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--incBg);color:var(--incFg);border:1px solid var(--bd);border-radius:20px;padding:12px 16px;text-align:left}
@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.5';
+const APP_VERSION='1.3.6';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -495,10 +495,11 @@ function openCat(id){
 }
 
 /* ---------- Level, XP, Achievements, Benachrichtigungen ---------- */
-const LEVELS=[[0,'Laich'],[100,'Larve'],[250,'Kiemenkind'],[450,'Teichpaddler'],[700,'Münzsammler'],[950,'Sparflosse'],[1200,'Schatzhüter'],[1500,'Goldkieme'],[1900,'Euro-Axolotl'],[2400,'Cashalotl-Legende']];
-const lvl=xp=>{let i=0;while(i<LEVELS.length-1&&xp>=LEVELS[i+1][0])i++;return{n:i+1,name:LEVELS[i][1],from:LEVELS[i][0],to:LEVELS[i+1]?LEVELS[i+1][0]:null,next:LEVELS[i+1]?LEVELS[i+1][1]:null}};
+const LEVELS=[[0,'Neuling'],[100,'Larve'],[250,'Kiemenkind'],[450,'Teichpaddler'],[700,'Münzsammler'],[950,'Sparflosse'],[1200,'Schatzhüter'],[1500,'Goldkieme'],[1900,'Euro-Axolotl'],[2400,'Cashalotl-Legende']];
+const LEVEL_MED=['bronze','silber','gold','silberX','goldX','silberStern','goldStern','silberRos','goldRos','goldRos'];
+const lvl=xp=>{let i=0;while(i<LEVELS.length-1&&xp>=LEVELS[i+1][0])i++;return{n:i+1,name:LEVELS[i][1],med:LEVEL_MED[i],from:LEVELS[i][0],to:LEVELS[i+1]?LEVELS[i+1][0]:null,next:LEVELS[i+1]?LEVELS[i+1][1]:null}};
 const MED={bronze:'medals/bronze.png',silber:'medals/silber.png',gold:'medals/gold.png',silberX:'medals/silber-x.png',goldX:'medals/gold-x.png',silberStern:'medals/silber-stern.png',goldStern:'medals/gold-stern.png',silberRos:'medals/silber-rosette.png',goldRos:'medals/gold-rosette.png'};
-const medImg=(m,locked,size=22)=>`<img class="med${locked?' lock':''}" src="${MED[m]}" alt="" style="width:${size}px;height:${size*2}px">`;
+const medImg=(m,locked,size=22,top)=>`<img class="med${locked?' lock':''}${top?' top':''}" src="${MED[m]}" alt="" style="width:${size}px;height:${size*2}px">`;
 const G=()=>{S.g||={xp:0,log:[],ach:{},notes:[],st:{},once:{},yx:{}};const g=S.g;g.st||={};g.once||={};g.yx||={};g.notes||=[];g.log||=[];g.ach||={};return g};
 const nowK=()=>today().slice(0,7);
 let quiet=false;
@@ -507,7 +508,7 @@ function addXP(n,why){
   const y=today().slice(0,4);g.yx[y]=(g.yx[y]||0)+n;
   g.log.unshift({t:Date.now(),n,why});g.log=g.log.slice(0,60);
   const L=lvl(g.xp);
-  if(L.n>before){note({type:'level',title:`Level ${L.n} erreicht: ${L.name}`,text:L.to?`Noch ${L.to-g.xp} XP bis Level ${L.n+1}.`:'Das höchste Level ist geschafft!'});if(!quiet)toast(`Level ${L.n} erreicht: ${L.name}!`)}
+  if(L.n>before){note({type:'level',med:L.med,title:`Level ${L.n} erreicht: ${L.name}`,text:L.to?`Noch ${L.to-g.xp} XP bis Level ${L.n+1}.`:'Das höchste Level ist geschafft!'});if(!quiet)toast(`Level ${L.n} erreicht: ${L.name}!`)}
 }
 function note(o){if(quiet&&!o.force)return;const g=G();g.notes.unshift({id:uid(),at:Date.now(),read:false,...o});g.notes=g.notes.slice(0,60)}
 const xpLeft=()=>{const g=G(),L=lvl(g.xp);return L.to?` · noch ${L.to-g.xp} XP bis Level ${L.n+1}`:''};
@@ -551,7 +552,7 @@ const ACH=[
  {grp:'Gute Gewohnheiten',id:'groc',name:'Einkaufsprofi',desc:'Lebensmittel 3 Monate in Folge günstiger als im Vormonat',med:'silber',xp:50,p:c=>[c.groc,3]},
  {grp:'Gute Gewohnheiten',id:'rev6',name:'Rückblicker',desc:'6 Monatsrückblicke angesehen',med:'silber',xp:50,p:c=>[G().st.reviews||0,6]},
  {grp:'Gute Gewohnheiten',id:'year',name:'Jahresabschluss',desc:'Den ersten Jahresrückblick angesehen',med:'silberRos',xp:200,p:c=>one(G().st.yreviews>0)},
- {grp:'Besonders',id:'legend',name:'Cashalotl-Legende',desc:'Level 10 erreicht',med:'goldRos',xp:300,p:c=>[lvl(G().xp).n,10]},
+ {grp:'Besonders',id:'legend',name:'Cashalotl-Legende',desc:'Das höchste Level erreicht',hint:'Ganz oben angekommen.',med:'goldRos',xp:300,secret:true,p:c=>[lvl(G().xp).n,10]},
  {grp:'Besonders',id:'pfand',name:'Pfandkönig',desc:'10 zusätzliche Einnahmen eingetragen',hint:'Klimpert in Flaschen.',med:'silberX',xp:50,secret:true,p:c=>[c.extras,10]},
  {grp:'Besonders',id:'ascetic',name:'Asketisch',desc:'Ein Monat ganz ohne variable Kosten',hint:'Manchmal ist nichts das Beste.',med:'goldX',xp:100,secret:true,p:c=>one(c.ascetic)},
 ];
@@ -601,6 +602,7 @@ function gameTick(){checkAch()}
 const ago=t=>{const d=new Date(t),td=new Date();const same=d.toDateString()===td.toDateString();return same?`heute, ${pad(d.getHours())}:${pad(d.getMinutes())}`:`${d.getDate()}. ${MON[d.getMonth()].slice(0,3)}.`};
 function noteIcon(n){
   if(n.type==='ach')return `<span class="ni">${medImg(n.med,false,20)}</span>`;
+  if(n.type==='level'&&n.med)return `<span class="ni">${medImg(n.med,false,20)}</span>`;
   if(n.type==='level')return `<span class="ni"><span class="lvn">${esc(String(n.title).match(/\d+/)?.[0]||'')}</span></span>`;
   const F=n.type==='month'?monthFacts(n.ref):null,sad=F&&F.minus;
   return `<span class="ni">${sad?SAD:AXO}</span>`;
@@ -612,7 +614,7 @@ function renderTop(){
   const g=G(),L=lvl(g.xp),un=g.notes.filter(n=>!n.read);
   const b=$('badge');b.hidden=!un.length;b.textContent=un.length>9?'9+':un.length;
   $('bell').setAttribute('aria-label',`Benachrichtigungen${un.length?`, ${un.length} neu`:''}`);
-  $('lvl').innerHTML=`<span class="lvn">${L.n}</span><b>${esc(L.name)}</b><span class="lvb"><i style="width:${L.to?Math.round((g.xp-L.from)/(L.to-L.from)*100):100}%"></i></span><span class="lvx">${L.to?`${g.xp.toLocaleString('de-DE')} / ${L.to.toLocaleString('de-DE')}`:`${g.xp.toLocaleString('de-DE')} XP`}</span>`;
+  $('lvl').innerHTML=`<span class="lvn">${L.n}</span>${medImg(L.med,false,13,L.n===10)}<b>${esc(L.name)}</b><span class="lvb"><i style="width:${L.to?Math.round((g.xp-L.from)/(L.to-L.from)*100):100}%"></i></span><span class="lvx">${L.to?`${g.xp.toLocaleString('de-DE')} / ${L.to.toLocaleString('de-DE')}`:`${g.xp.toLocaleString('de-DE')} XP`}</span>`;
   const n=un[0],nw=$('news');
   if(!n){nw.hidden=true;nw.innerHTML='';return}
   const F=n.type==='month'?monthFacts(n.ref):null;
@@ -644,7 +646,7 @@ function openLevel(focus){
   const got=ACH.filter(a=>g.ach[a.id]).sort((p,q)=>g.ach[q.id].at-g.ach[p.id].at).slice(0,6);
   const rows=[['Buchung eintragen','höchstens 50 XP pro Tag','+5 XP'],['Einkommen eingetragen','einmal pro Monat','+10 XP'],['Monat im Plus abgeschlossen','','+100 XP'],['Sparbonus','je 100 € Überschuss, bis 150 XP','+10 XP'],['Rückblick angesehen','','+20 XP'],['Backup erstellt','einmal pro Monat','+15 XP'],['Achievement freigeschaltet','je nach Medaille','+20 bis +300 XP']];
   open(`<div class="sh"><span></span>${xBtn}</div>
-    <div class="lvh" id="lvhero"><div class="lva">${AXO}<span class="lvn lvbig">${L.n}</span></div><h2>${esc(L.name)}</h2><p>Level ${L.n}</p>
+    <div class="lvh" id="lvhero"><div class="lva">${AXO}<span class="lvn lvbig">${L.n}</span></div><h2 class="lvt">${medImg(L.med,false,22,L.n===10)}<span>${esc(L.name)}</span></h2><p>Level ${L.n}</p>
       <span class="lvb wide"><i style="width:${pct}%"></i></span><div class="lvr"><span>${g.xp.toLocaleString('de-DE')} XP</span><span>${L.to?`Level ${L.n+1} ab ${L.to.toLocaleString('de-DE')} XP`:'Maximum erreicht'}</span></div></div>
     ${nx?`<button class="nxa" id="nxa">${medImg(nx.a.med,true,24)}<span class="at"><small>Als Nächstes</small><b>${esc(nx.a.name)}</b><span class="pb"><i style="width:${(nx.r*100).toFixed(0)}%"></i></span><small>${nx.a.money?`${f(nx.x)} / ${f(nx.mx)}`:`${Math.floor(nx.x)} / ${nx.mx}`}</small></span><b>+${nx.a.xp} XP</b></button>`:''}
     <div class="crd"><h3>So sammelst du XP</h3><ul class="xr">${rows.map(r=>`<li><span>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</span><b>${r[2]}</b></li>`).join('')}</ul></div>
