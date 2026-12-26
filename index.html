@@ -96,6 +96,10 @@ b.neg{color:var(--negFg)}b.pos{color:var(--posFg)}
 .stk{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-bottom:8px}.stk i{display:block;height:100%}
 .rvl{width:100%;border:2px dashed var(--line);border-radius:16px;color:var(--ink);font-weight:800;min-height:48px;background:transparent;margin-bottom:10px}
 .rvl:hover{background:var(--soft)}
+.ar{border-radius:12px;padding-inline:6px;margin-inline:-6px}
+.hl{background:var(--incBg);box-shadow:0 0 0 2px var(--incFg);border-radius:14px;animation:hl 3.5s ease-out forwards}
+@keyframes hl{0%,45%{background:var(--incBg);box-shadow:0 0 0 2px var(--incFg)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
+#levels.hl{animation-name:hlc;background:var(--bg)}@keyframes hlc{0%,45%{box-shadow:0 0 0 3px var(--lebFg)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 <header>
   <button class="ib" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -237,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.1';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -553,9 +557,9 @@ function checkAch(){
   const g=G();let changed=true,loops=0;const won=[];
   while(changed&&loops++<4){changed=false;const c=stats();
     ACH.forEach(a=>{if(g.ach[a.id])return;const[x,mx]=a.p(c);if(x>=mx){g.ach[a.id]={at:Date.now()};changed=true;won.push(a.name);
-      note({type:'ach',title:`${a.name} freigeschaltet`,text:a.desc,med:a.med,xp:a.xp});addXP(a.xp,'Achievement: '+a.name)}});
+      note({type:'ach',ref:a.id,title:`${a.name} freigeschaltet`,text:a.desc,med:a.med,xp:a.xp});addXP(a.xp,'Achievement: '+a.name)}});
     MILES.forEach(m=>{const t=tierOf(m.v(c)),old=g.ach[m.id]?.tier||0;if(t>old){g.ach[m.id]={tier:t,at:Date.now()};changed=true;
-      for(let i=old;i<t;i++){const T=TIERS[i];won.push(`${m.name} ${T[1]}`);note({type:'ach',title:`${m.name}: Stufe ${i+1} erreicht`,text:`${T[1]} geknackt`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
+      for(let i=old;i<t;i++){const T=TIERS[i];won.push(`${m.name} ${T[1]}`);note({type:'ach',ref:m.id,title:`${m.name}: Stufe ${i+1} erreicht`,text:`${T[1]} geknackt`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
   }
   if(won.length&&!quiet)toast(won.length===1?`Achievement: ${won[0]}!`:`${won.length} Achievements freigeschaltet!`);
 }
@@ -597,7 +601,8 @@ function noteIcon(n){
   return `<span class="ni">${sad?SAD:AXO}</span>`;
 }
 function openNote(id){const g=G(),n=g.notes.find(x=>x.id===id);if(!n)return;n.read=true;saveRaw();
-  if(n.type==='month')openMonthReview(n.ref);else if(n.type==='year')openYearReview(n.ref);else if(n.type==='ach')openAch();else if(n.type==='level')openLevel();else{close()}}
+  if(n.type==='month')openMonthReview(n.ref);else if(n.type==='year')openYearReview(n.ref);else if(n.type==='ach'){const id=n.ref||ACH.find(a=>n.title.startsWith(a.name))?.id||MILES.find(m=>n.title.startsWith(m.name))?.id;openAch(id)}else if(n.type==='level')openLevel('levels');else openAch()}
+function focusEl(sel){requestAnimationFrame(()=>{const el=sh.querySelector(sel);if(!el)return;el.scrollIntoView({block:'center'});el.classList.add('hl')})}
 function renderTop(){
   const g=G(),L=lvl(g.xp),un=g.notes.filter(n=>!n.read);
   const b=$('badge');b.hidden=!un.length;b.textContent=un.length>9?'9+':un.length;
@@ -627,9 +632,9 @@ $('news').onclick=ev=>{const x=ev.target.closest('[data-x]');if(x){const n=G().n
 /* ---------- Level ---------- */
 function achRow(a,c){const g=G(),got=!!g.ach[a.id],[x,mx]=a.p(c),pr=!got&&mx>1;
   const name=a.secret&&!got?'Geheim':a.name,desc=a.secret&&!got?'Tipp: '+a.hint:a.desc;
-  return `<li class="ar">${medImg(a.med,!got)}<span class="at"><b>${esc(name)}</b><span>${esc(desc)}</span>${pr&&!a.secret?`<span class="pb"><i style="width:${Math.min(100,x/mx*100).toFixed(0)}%"></i></span><small>${a.money?`${f(x)} / ${f(mx)}`:`${Math.floor(x)} / ${mx}`}</small>`:''}</span><b class="ax${got?' got':''}">+${a.xp} XP</b></li>`}
+  return `<li class="ar" data-a="${a.id}">${medImg(a.med,!got)}<span class="at"><b>${esc(name)}</b><span>${esc(desc)}</span>${pr&&!a.secret?`<span class="pb"><i style="width:${Math.min(100,x/mx*100).toFixed(0)}%"></i></span><small>${a.money?`${f(x)} / ${f(mx)}`:`${Math.floor(x)} / ${mx}`}</small>`:''}</span><b class="ax${got?' got':''}">+${a.xp} XP</b></li>`}
 function nextAch(c){const g=G();return ACH.filter(a=>!g.ach[a.id]&&!a.secret).map(a=>{const[x,mx]=a.p(c);return{a,r:x/mx,x,mx}}).filter(o=>o.r<1).sort((p,q)=>q.r-p.r)[0]}
-function openLevel(){
+function openLevel(focus){
   const g=G(),L=lvl(g.xp),c=stats(),nx=nextAch(c),pct=L.to?Math.round((g.xp-L.from)/(L.to-L.from)*100):100;
   const got=ACH.filter(a=>g.ach[a.id]).sort((p,q)=>g.ach[q.id].at-g.ach[p.id].at).slice(0,6);
   const rows=[['Buchung eintragen','höchstens 50 XP pro Tag','+5 XP'],['Einkommen eingetragen','einmal pro Monat','+10 XP'],['Monat im Plus abgeschlossen','','+100 XP'],['Sparbonus','je 100 € Überschuss, bis 150 XP','+10 XP'],['Rückblick angesehen','','+20 XP'],['Backup erstellt','einmal pro Monat','+15 XP'],['Achievement freigeschaltet','je nach Medaille','+20 bis +300 XP']];
@@ -641,24 +646,23 @@ function openLevel(){
     <div class="crd"><div class="ch"><h3>Achievements</h3><span>${achCount()} von ${achTotal}</span></div>
       ${got.length?`<div class="mg">${got.map(a=>`<div>${medImg(a.med,false,26)}<span>${esc(a.name)}</span></div>`).join('')}</div>`:'<p class="hint">Noch keine Achievements. Trag deine erste Buchung ein!</p>'}
       <button class="sb mt" id="allach">Alle Achievements ansehen <span>›</span></button></div>
-    <div class="crd"><h3>Die Level</h3><div class="ll">${LEVELS.map(([x,nm],i)=>`<span class="${i+1===L.n?'on':i+1<L.n?'past':''}">${i+1} ${esc(nm)} · ${x.toLocaleString('de-DE')}</span>`).join('')}</div></div>
+    <div class="crd" id="levels"><h3>Die Level</h3><div class="ll">${LEVELS.map(([x,nm],i)=>`<span class="${i+1===L.n?'on':i+1<L.n?'past':''}">${i+1} ${esc(nm)} · ${x.toLocaleString('de-DE')}</span>`).join('')}</div></div>
     ${g.log.length?`<div class="crd"><h3>Zuletzt gesammelt</h3><ul class="xr">${g.log.slice(0,8).map(l=>`<li><span>${esc(l.why)}<small>${ago(l.t)}</small></span><b>+${l.n} XP</b></li>`).join('')}</ul></div>`:''}`);
-  $('allach').onclick=openAch;if($('nxa'))$('nxa').onclick=openAch;
+  $('allach').onclick=()=>openAch();if($('nxa'))$('nxa').onclick=()=>openAch(nx.a.id);
+  if(focus)focusEl('#'+focus);
 }
 
 /* ---------- Achievements ---------- */
-function openAch(){
+function openAch(focus){
   const g=G(),c=stats(),grps=[...new Set(ACH.map(a=>a.grp))];
   const xpSum=ACH.filter(a=>g.ach[a.id]).reduce((s,a)=>s+a.xp,0)+MILES.reduce((s,m)=>s+TIERS.slice(0,g.ach[m.id]?.tier||0).reduce((t,T)=>t+T[3],0),0);
-  const mile=m=>{const v=m.v(c),t=tierOf(v),nx=TIERS[t];const lo=t?TIERS[t-1][0]:0;
-    return `<div class="mc" style="--mb:var(${m.bg});--mf:var(${m.fg})"><div class="ch"><b>${m.name}</b><span>Stufe ${t} von 5</span></div><p>${m.desc}</p>
-      <div class="mt5">${TIERS.map((T,i)=>`<div>${medImg(T[2],i>=t,22)}<b>${T[1]}</b><small>+${T[3]} XP</small></div>`).join('')}</div>
-      <span class="pb"><i style="width:${nx?Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0):100}%"></i></span><div class="ch"><small>${f(v)} bisher</small><small>${nx?`nächste Stufe: ${nx[1]}`:'alle Stufen geschafft'}</small></div></div>`};
+  const mile=m=>{const v=m.v(c),t=tierOf(v),nx=TIERS[t],lo=t?TIERS[t-1][0]:0;
+    return `<li class="ar" data-a="${m.id}">${medImg(t?TIERS[t-1][2]:TIERS[0][2],!t)}<span class="at"><b>${m.name}${t?` · Stufe ${t} von 5`:''}</b><span>${nx?`${t?'Nächste Stufe':'Erste Stufe'}: ${nx[1]} ${m.id==='rev'?'Einnahmen':'Ausgaben'} insgesamt`:'Alle Stufen geschafft'}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${f(v)} / ${nx[1]}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:'fertig'}</b></li>`};
   open(`<div class="sh"><h2>Achievements</h2>${xBtn}</div>
     <div class="ahd">${medImg('goldRos',false,26)}<div><b class="num">${achCount()} von ${achTotal}</b><span>freigeschaltet · zusammen +${xpSum.toLocaleString('de-DE')} XP</span><span class="pb"><i style="width:${Math.round(achCount()/achTotal*100)}%"></i></span></div></div>
-    <div class="crd"><h3>Meilensteine</h3><p class="hint" style="margin-top:0">Die erste Stufe schaltet das Achievement frei, jede weitere bringt zusätzliche XP.</p>${MILES.map(mile).join('')}</div>
-    ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr).map(a=>achRow(a,c)).join('')}</ul></div>`).join('')}
+    ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr).map(a=>achRow(a,c)).join('')}${gr==='Fleißig buchen'?MILES.map(mile).join(''):''}</ul></div>`).join('')}
     <p class="hint" style="text-align:center">Medaillen: Kenney.nl (CC0)</p>`);
+  if(focus)focusEl(`[data-a="${focus}"]`);
 }
 
 /* ---------- Monats- und Jahresrückblick ---------- */
