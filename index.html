@@ -64,7 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .xpt{color:var(--lebFg)}
 .lvh{background:var(--lebBg);color:var(--lebFg);border-radius:24px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .lva{position:relative}.lva .axo{width:140px}.lvn.lvbig{position:absolute;right:-18px;top:-6px;width:50px;height:50px;font-size:23px;border:4px solid var(--lebBg);background:#6544b8;color:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25)}
-.lvh h2{margin:0;font-size:30px;line-height:1.1}.lvt{display:flex;align-items:center;gap:10px}.med.top{filter:drop-shadow(0 0 5px #ffd23f)}.lvl .med{margin-left:-4px}.lvh p{margin:0;font-weight:700}
+.lvh h2{margin:0;font-size:30px;line-height:1.1}.lvt{display:flex;align-items:center;gap:10px}.med.top{filter:drop-shadow(0 0 5px #ffd23f)}.lvh p{margin:0;font-weight:700}
 .lvb.wide{width:100%;flex:none;height:12px;background:var(--panel)}
 .lvr{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700}
 .nxa{width:100%;display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--incBg);color:var(--incFg);border:1px solid var(--bd);border-radius:20px;padding:12px 16px;text-align:left}
@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.6';
+const APP_VERSION='1.3.7';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -496,10 +496,10 @@ function openCat(id){
 
 /* ---------- Level, XP, Achievements, Benachrichtigungen ---------- */
 const LEVELS=[[0,'Neuling'],[100,'Larve'],[250,'Kiemenkind'],[450,'Teichpaddler'],[700,'Münzsammler'],[950,'Sparflosse'],[1200,'Schatzhüter'],[1500,'Goldkieme'],[1900,'Euro-Axolotl'],[2400,'Cashalotl-Legende']];
-const LEVEL_MED=['bronze','silber','gold','silberX','goldX','silberStern','goldStern','silberRos','goldRos','goldRos'];
+const LEVEL_MED=[null,'bronze','silber','gold','silberX','goldX','silberStern','goldStern','silberRos','goldRos'];
 const lvl=xp=>{let i=0;while(i<LEVELS.length-1&&xp>=LEVELS[i+1][0])i++;return{n:i+1,name:LEVELS[i][1],med:LEVEL_MED[i],from:LEVELS[i][0],to:LEVELS[i+1]?LEVELS[i+1][0]:null,next:LEVELS[i+1]?LEVELS[i+1][1]:null}};
 const MED={bronze:'medals/bronze.png',silber:'medals/silber.png',gold:'medals/gold.png',silberX:'medals/silber-x.png',goldX:'medals/gold-x.png',silberStern:'medals/silber-stern.png',goldStern:'medals/gold-stern.png',silberRos:'medals/silber-rosette.png',goldRos:'medals/gold-rosette.png'};
-const medImg=(m,locked,size=22,top)=>`<img class="med${locked?' lock':''}${top?' top':''}" src="${MED[m]}" alt="" style="width:${size}px;height:${size*2}px">`;
+const medImg=(m,locked,size=22,top)=>!m?'':`<img class="med${locked?' lock':''}${top?' top':''}" src="${MED[m]}" alt="" style="width:${size}px;height:${size*2}px">`;
 const G=()=>{S.g||={xp:0,log:[],ach:{},notes:[],st:{},once:{},yx:{}};const g=S.g;g.st||={};g.once||={};g.yx||={};g.notes||=[];g.log||=[];g.ach||={};return g};
 const nowK=()=>today().slice(0,7);
 let quiet=false;
