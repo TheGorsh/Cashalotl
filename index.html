@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.4';
+const APP_VERSION='1.3.5';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -378,7 +378,12 @@ $('next').onclick=()=>{cur=shift(cur,1);editInc=false;render()};
 /* ---------- Overlay ---------- */
 const ov=$('ov'),sh=$('sheet');
 const open=html=>{sh.innerHTML=html;ov.classList.add('on')};
-const close=()=>{ov.classList.remove('on');sh.innerHTML='';render()};
+const NAV=[];let navRestore=false,navSkip=0;
+const closeUI=()=>{ov.classList.remove('on');sh.innerHTML='';render()};
+const close=()=>{const n=NAV.length;NAV.length=0;closeUI();if(n){navSkip++;history.go(-n)}};
+/* Jede Unterseite ist ein Schritt im Verlauf: die Zurück-Taste führt zur vorigen Seite */
+function screen(fn){return function(...a){if(!navRestore){const t=NAV[NAV.length-1];if(t&&t.fn===fn&&ov.classList.contains('on'))t.args=a;else{NAV.push({fn,args:a});try{history.pushState({cashalotl:NAV.length},'')}catch(e){}}}return fn.apply(this,a)}}
+addEventListener('popstate',()=>{if(navSkip){navSkip--;return}NAV.pop();const t=NAV[NAV.length-1];if(t){navRestore=true;try{t.fn(...t.args)}finally{navRestore=false}}else closeUI()});
 ov.onclick=ev=>{if(ev.target===ov)close()};
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ov.classList.contains('on'))close()});
 const xBtn=`<button class="ib" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -624,7 +629,7 @@ function openNotes(){
   if($('allread'))$('allread').onclick=()=>{g.notes.forEach(n=>n.read=true);saveRaw();renderTop();openNotes()};
   sh.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n));
 }
-$('bell').onclick=openNotes;
+$('bell').onclick=()=>openNotes();
 $('lvl').onclick=()=>openLevel();
 $('news').onclick=ev=>{const x=ev.target.closest('[data-x]');if(x){const n=G().notes.find(n=>n.id===x.dataset.x);if(n)n.read=true;saveRaw();renderTop();return}
   const b=ev.target.closest('[data-n]');if(b)openNote(b.dataset.n)};
@@ -857,7 +862,7 @@ function openSettings(){
   $('bk').onclick=()=>{const g=G();g.st.backups=(g.st.backups||0)+1;if(!g.once['bk'+nowK()]){g.once['bk'+nowK()]=1;addXP(15,'Backup erstellt')}save();download(`Cashalotl-Backup ${today()}.json`,new Blob([JSON.stringify({app:'ausgaben',version:1,...S},null,2)],{type:'application/json'}))};
   $('im').onclick=()=>$('file').click();
   $('xl').onclick=exportXLSX;
-  $('pdf').onclick=openPdf;
+  $('pdf').onclick=()=>openPdf();
   if($('upd'))$('upd').onclick=()=>checkUpdate(true);
   $('clr').onclick=ev=>{const b=ev.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.firstChild.textContent='Wirklich löschen? Nochmal tippen ';return}
     S={sample:false,mode:S.mode,scheme:S.scheme,cats:DEF.map(c=>({...c})),months:{}};G().once.rvInit=1;saveRaw();close();toast('Daten gelöscht')};
@@ -866,7 +871,8 @@ $('file').onchange=async ev=>{const fl=ev.target.files[0];ev.target.value='';if(
   try{const d=JSON.parse(await fl.text());if(!d.cats||!d.months)throw 0;
     const hadG=!!d.g;S={sample:false,mode:d.mode||d.theme||S.mode,scheme:d.scheme||S.scheme,cats:d.cats,months:d.months,g:d.g};if(!hadG){quiet=true;G();checkAch();reviewsTick();quiet=false}saveRaw();applyTheme();close();render();toast('Backup geladen')}
   catch(e){toast('Datei ist kein gültiges Backup')}};
-$('gear').onclick=openSettings;
+$('gear').onclick=()=>openSettings();
+openNotes=screen(openNotes);openLevel=screen(openLevel);openAch=screen(openAch);openMonthReview=screen(openMonthReview);openYearReview=screen(openYearReview);openSettings=screen(openSettings);openCat=screen(openCat);startFlow=screen(startFlow);startExtra=screen(startExtra);openPdf=screen(openPdf);
 
 applyTheme();
 {const fresh=!S.g;quiet=fresh;G();if(fresh){const xp0=G().xp;checkAch();const n=achCount();if(n)note({type:'info',force:true,title:'Willkommen beim Levelsystem',text:`${n} Achievement${n===1?'':'s'} für deine bisherigen Einträge freigeschaltet (+${G().xp-xp0} XP).`})}quiet=false;gameReady=true;reviewsTick();saveRaw()}
