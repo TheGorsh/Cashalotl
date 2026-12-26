@@ -1,6 +1,6 @@
 // Cashalotl Service Worker: offline-fähig, holt bei Verbindung immer die neueste Version.
-const CACHE='cashalotl-3';
-const STATIC=['xlsx.full.min.js','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
+const CACHE='cashalotl-4';
+const STATIC=['xlsx.full.min.js','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','medals/bronze.png','medals/silber.png','medals/gold.png','medals/silber-x.png','medals/gold-x.png','medals/silber-stern.png','medals/gold-stern.png','medals/silber-rosette.png','medals/gold-rosette.png'];
 const PAGES=['./','index.html','manifest.webmanifest'];
 const bust=u=>u+(u.includes('?')?'&':'?')+'_='+Date.now();
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{

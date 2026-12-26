@@ -8,6 +8,8 @@ Haushaltsbuch als Web-App fürs Handy: Einkommen eintragen, jede Ausgabe einzeln
 - Buchungen mit Betrag, Kategorie, Beschreibung (Autovervollständigung) und Datum
 - Fixkosten und Einkommen aus dem Vormonat übernehmen
 - Zusätzliche Einnahmen zur Information
+- Monats- und Jahresrückblick ab 9:00 am Folgetag (ohne Server, beim Öffnen der App)
+- Glocke mit Benachrichtigungen, Levelsystem mit 10 Stufen, XP und 24 Achievements inklusive Meilensteinen
 - Farbschemas Pastell und Neutral, jeweils hell und dunkel
 - Export: Backup (.json), Excel (.xlsx), PDF in DIN A4 mit Zeitraumwahl
 - Läuft offline, Daten bleiben nur auf dem Gerät
@@ -20,3 +22,6 @@ Haushaltsbuch als Web-App fürs Handy: Einkommen eintragen, jede Ausgabe einzeln
 1. Änderungen an `index.html` hochladen.
 2. Versionsnummer an **zwei** Stellen gleich erhöhen: `APP_VERSION` in `index.html` und `version.json`.
 3. Beim nächsten Start mit Internet installiert die App das Update automatisch.
+
+## Danksagung
+Medaillen: [Kenney](https://kenney.nl) (CC0), siehe `medals/LICENSE-Kenney.txt`.
