@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cashalotl</title>
 <meta name="claude:search" content="Cashalotl: Haushaltsbuch-App als klickbarer Prototyp: Monatseinkommen eintragen, jede Ausgabe über einen großen Buchungsknopf erfassen und in Kategorien wie Fixkosten, Variable Kosten und Lebensmittel sortieren. Farbige Pastell-Kacheln zeigen Summen und letzte Buchungen, unten steht der Überschuss des Monats mit einem tanzenden Pixel-Axolotl. Farbschemas Pastell und Neutral, hell und dunkel, Backup- und Excel-Export. Auch Budget-App, Ausgabentracker.">
-<meta name="theme-color" id="tc" content="#fcf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="tc" content="#1c1a21" media="(prefers-color-scheme: light)">
 <meta name="theme-color" id="tc2" content="#1c1a21" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,7 +181,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.2.3';
+const APP_VERSION='1.2.4';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -579,19 +579,21 @@ async function checkUpdate(manual){
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
     const v=(await r.json()).version;
     if(v&&v!==APP_VERSION){
-      let tried=null;try{tried=sessionStorage.getItem('cashalotl-upd')}catch(e){}
-      if(tried===v&&!manual)return;
-      try{sessionStorage.setItem('cashalotl-upd',v)}catch(e){}
+      let tried=null;try{tried=JSON.parse(localStorage.getItem('cashalotl-upd')||'null')}catch(e){}
+      if(!manual&&tried&&tried.v===v&&Date.now()-tried.t<120000)return;
+      try{localStorage.setItem('cashalotl-upd',JSON.stringify({v,t:Date.now()}))}catch(e){}
       toast(`Update auf Version ${v} wird installiert …`);
       try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(e){}
       try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+      try{const nr=await fetch('index.html?v='+v+'-'+Date.now(),{cache:'no-store'});const tx=await nr.text();
+        if(!tx.includes(`APP_VERSION='${v}'`)){toast('Update ist noch nicht verfügbar, die App versucht es gleich nochmal');return}}catch(e){}
       setTimeout(()=>location.reload(),600);
     }else if(manual)toast('Du hast die neueste Version');
   }catch(e){if(manual)toast('Keine Verbindung, später erneut versuchen')}
 }
 if(IN_APP){
   try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-  try{if(sessionStorage.getItem('cashalotl-upd')===APP_VERSION){sessionStorage.removeItem('cashalotl-upd');setTimeout(()=>toast(`Aktualisiert auf Version ${APP_VERSION}`),400)}}catch(e){}
+  try{const t=JSON.parse(localStorage.getItem('cashalotl-upd')||'null');if(t&&t.v===APP_VERSION){localStorage.removeItem('cashalotl-upd');setTimeout(()=>toast(`Aktualisiert auf Version ${APP_VERSION}`),400)}}catch(e){}
   checkUpdate(false);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
 }
