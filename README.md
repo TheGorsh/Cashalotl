@@ -2,7 +2,7 @@
 
 Haushaltsbuch als Web-App fürs Handy: Einkommen eintragen, jede Ausgabe einzeln erfassen und in Kategorien sortieren (Fixkosten, Variable Kosten, Lebensmittel und eigene). Zeigt den Überschuss des Monats, mit einem Pixel-Axolotl, das sich freut oder traurig ist.
 
-**App öffnen:** https://thegorsh.github.io/cashalotl/
+**App öffnen:** https://thegorsh.github.io/Cashalotl/
 
 ## Funktionen
 - Buchungen mit Betrag, Kategorie, Beschreibung (Autovervollständigung) und Datum
