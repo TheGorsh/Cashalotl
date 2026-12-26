@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cashalotl</title>
 <meta name="claude:search" content="Cashalotl: Haushaltsbuch-App als klickbarer Prototyp: Monatseinkommen eintragen, jede Ausgabe über einen großen Buchungsknopf erfassen und in Kategorien wie Fixkosten, Variable Kosten und Lebensmittel sortieren. Farbige Pastell-Kacheln zeigen Summen und letzte Buchungen, unten steht der Überschuss des Monats mit einem tanzenden Pixel-Axolotl. Farbschemas Pastell und Neutral, hell und dunkel, Backup- und Excel-Export. Auch Budget-App, Ausgabentracker.">
-<meta name="theme-color" id="tc" content="#fcf8f5">
+<meta name="theme-color" id="tc" content="#fcf8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="tc2" content="#1c1a21" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -179,7 +181,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.2.2';
+const APP_VERSION='1.2.3';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -237,7 +239,7 @@ function applyTheme(){
   const dark=S.mode==='dark'||(S.mode==='system'&&sysDark());
   document.body.className=`${S.scheme} ${dark?'dark':'light'}`;
   const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim();
-  document.documentElement.style.background=bg;$('tc').content=bg;
+  const rt=document.documentElement;rt.style.background=bg;rt.style.colorScheme=dark?'dark':'light';$('tc').content=bg;$('tc2').content=bg;
 }
 mq.addEventListener?.('change',applyTheme);
 new MutationObserver(()=>{if(S.mode==='system')applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
