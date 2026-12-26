@@ -99,7 +99,7 @@ b.neg{color:var(--negFg)}b.pos{color:var(--posFg)}
 .ar{border-radius:12px;padding-inline:6px;margin-inline:-6px}
 .hl{background:var(--incBg);box-shadow:0 0 0 2px var(--incFg);border-radius:14px;animation:hl 3.5s ease-out forwards}
 @keyframes hl{0%,45%{background:var(--incBg);box-shadow:0 0 0 2px var(--incFg)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
-#levels.hl{animation-name:hlc;background:var(--bg)}@keyframes hlc{0%,45%{box-shadow:0 0 0 3px var(--lebFg)}100%{box-shadow:0 0 0 0 transparent}}
+#lvhero.hl{animation-name:hlc;background:var(--lebBg)}@keyframes hlc{0%,45%{box-shadow:0 0 0 3px var(--lebFg)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 <header>
   <button class="ib" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.3.2';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -502,7 +502,7 @@ function addXP(n,why){
   const y=today().slice(0,4);g.yx[y]=(g.yx[y]||0)+n;
   g.log.unshift({t:Date.now(),n,why});g.log=g.log.slice(0,60);
   const L=lvl(g.xp);
-  if(L.n>before){note({type:'level',title:`Level ${L.n} erreicht: ${L.name}`,text:L.to?`Noch ${L.to-g.xp} XP bis ${L.next}.`:'Das höchste Level ist geschafft!'});if(!quiet)toast(`Level ${L.n} erreicht: ${L.name}!`)}
+  if(L.n>before){note({type:'level',title:`Level ${L.n} erreicht: ${L.name}`,text:L.to?`Noch ${L.to-g.xp} XP bis Level ${L.n+1}.`:'Das höchste Level ist geschafft!'});if(!quiet)toast(`Level ${L.n} erreicht: ${L.name}!`)}
 }
 function note(o){if(quiet&&!o.force)return;const g=G();g.notes.unshift({id:uid(),at:Date.now(),read:false,...o});g.notes=g.notes.slice(0,60)}
 const xpLeft=()=>{const g=G(),L=lvl(g.xp);return L.to?` · noch ${L.to-g.xp} XP bis Level ${L.n+1}`:''};
@@ -563,8 +563,8 @@ function checkAch(){
   }
   if(won.length&&!quiet)toast(won.length===1?`Achievement: ${won[0]}!`:`${won.length} Achievements freigeschaltet!`);
 }
-const achCount=()=>{const g=G();return ACH.filter(a=>g.ach[a.id]).length+MILES.filter(m=>g.ach[m.id]?.tier>0).length};
-const achTotal=ACH.length+MILES.length;
+const achCount=()=>{const g=G();return ACH.filter(a=>!a.secret&&g.ach[a.id]).length+MILES.filter(m=>g.ach[m.id]?.tier>0).length};
+const achTotal=ACH.filter(a=>!a.secret).length+MILES.length;
 
 /* Rückblicke ohne Server: ab 9:00 am Folgetag beim Öffnen der App */
 const hasData=m=>m&&(m.entries.length||m.income!=null||(m.extra||[]).length);
@@ -601,7 +601,7 @@ function noteIcon(n){
   return `<span class="ni">${sad?SAD:AXO}</span>`;
 }
 function openNote(id){const g=G(),n=g.notes.find(x=>x.id===id);if(!n)return;n.read=true;saveRaw();
-  if(n.type==='month')openMonthReview(n.ref);else if(n.type==='year')openYearReview(n.ref);else if(n.type==='ach'){const id=n.ref||ACH.find(a=>n.title.startsWith(a.name))?.id||MILES.find(m=>n.title.startsWith(m.name))?.id;openAch(id)}else if(n.type==='level')openLevel('levels');else openAch()}
+  if(n.type==='month')openMonthReview(n.ref);else if(n.type==='year')openYearReview(n.ref);else if(n.type==='ach'){const id=n.ref||ACH.find(a=>n.title.startsWith(a.name))?.id||MILES.find(m=>n.title.startsWith(m.name))?.id;openAch(id)}else if(n.type==='level')openLevel('lvhero');else openAch()}
 function focusEl(sel){requestAnimationFrame(()=>{const el=sh.querySelector(sel);if(!el)return;el.scrollIntoView({block:'center'});el.classList.add('hl')})}
 function renderTop(){
   const g=G(),L=lvl(g.xp),un=g.notes.filter(n=>!n.read);
@@ -639,14 +639,13 @@ function openLevel(focus){
   const got=ACH.filter(a=>g.ach[a.id]).sort((p,q)=>g.ach[q.id].at-g.ach[p.id].at).slice(0,6);
   const rows=[['Buchung eintragen','höchstens 50 XP pro Tag','+5 XP'],['Einkommen eingetragen','einmal pro Monat','+10 XP'],['Monat im Plus abgeschlossen','','+100 XP'],['Sparbonus','je 100 € Überschuss, bis 150 XP','+10 XP'],['Rückblick angesehen','','+20 XP'],['Backup erstellt','einmal pro Monat','+15 XP'],['Achievement freigeschaltet','je nach Medaille','+20 bis +300 XP']];
   open(`<div class="sh"><span></span>${xBtn}</div>
-    <div class="lvh"><div class="lva">${AXO}<span class="lvn big">${L.n}</span></div><h2>${esc(L.name)}</h2><p>Level ${L.n} von 10</p>
+    <div class="lvh" id="lvhero"><div class="lva">${AXO}<span class="lvn big">${L.n}</span></div><h2>${esc(L.name)}</h2><p>Level ${L.n}</p>
       <span class="lvb wide"><i style="width:${pct}%"></i></span><div class="lvr"><span>${g.xp.toLocaleString('de-DE')} XP</span><span>${L.to?`Level ${L.n+1} ab ${L.to.toLocaleString('de-DE')} XP`:'Maximum erreicht'}</span></div></div>
     ${nx?`<button class="nxa" id="nxa">${medImg(nx.a.med,true,24)}<span class="at"><small>Als Nächstes</small><b>${esc(nx.a.name)}</b><span class="pb"><i style="width:${(nx.r*100).toFixed(0)}%"></i></span><small>${nx.a.money?`${f(nx.x)} / ${f(nx.mx)}`:`${Math.floor(nx.x)} / ${nx.mx}`}</small></span><b>+${nx.a.xp} XP</b></button>`:''}
     <div class="crd"><h3>So sammelst du XP</h3><ul class="xr">${rows.map(r=>`<li><span>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</span><b>${r[2]}</b></li>`).join('')}</ul></div>
     <div class="crd"><div class="ch"><h3>Achievements</h3><span>${achCount()} von ${achTotal}</span></div>
       ${got.length?`<div class="mg">${got.map(a=>`<div>${medImg(a.med,false,26)}<span>${esc(a.name)}</span></div>`).join('')}</div>`:'<p class="hint">Noch keine Achievements. Trag deine erste Buchung ein!</p>'}
       <button class="sb mt" id="allach">Alle Achievements ansehen <span>›</span></button></div>
-    <div class="crd" id="levels"><h3>Die Level</h3><div class="ll">${LEVELS.map(([x,nm],i)=>`<span class="${i+1===L.n?'on':i+1<L.n?'past':''}">${i+1} ${esc(nm)} · ${x.toLocaleString('de-DE')}</span>`).join('')}</div></div>
     ${g.log.length?`<div class="crd"><h3>Zuletzt gesammelt</h3><ul class="xr">${g.log.slice(0,8).map(l=>`<li><span>${esc(l.why)}<small>${ago(l.t)}</small></span><b>+${l.n} XP</b></li>`).join('')}</ul></div>`:''}`);
   $('allach').onclick=()=>openAch();if($('nxa'))$('nxa').onclick=()=>openAch(nx.a.id);
   if(focus)focusEl('#'+focus);
@@ -660,7 +659,7 @@ function openAch(focus){
     return `<li class="ar" data-a="${m.id}">${medImg(t?TIERS[t-1][2]:TIERS[0][2],!t)}<span class="at"><b>${m.name}${t?` · Stufe ${t} von 5`:''}</b><span>${nx?`${t?'Nächste Stufe':'Erste Stufe'}: ${nx[1]} ${m.id==='rev'?'Einnahmen':'Ausgaben'} insgesamt`:'Alle Stufen geschafft'}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${f(v)} / ${nx[1]}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:'fertig'}</b></li>`};
   open(`<div class="sh"><h2>Achievements</h2>${xBtn}</div>
     <div class="ahd">${medImg('goldRos',false,26)}<div><b class="num">${achCount()} von ${achTotal}</b><span>freigeschaltet · zusammen +${xpSum.toLocaleString('de-DE')} XP</span><span class="pb"><i style="width:${Math.round(achCount()/achTotal*100)}%"></i></span></div></div>
-    ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr).map(a=>achRow(a,c)).join('')}${gr==='Fleißig buchen'?MILES.map(mile).join(''):''}</ul></div>`).join('')}
+    ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr&&(!a.secret||G().ach[a.id])).map(a=>achRow(a,c)).join('')}${gr==='Fleißig buchen'?MILES.map(mile).join(''):''}</ul></div>`).join('')}
     <p class="hint" style="text-align:center">Medaillen: Kenney.nl (CC0)</p>`);
   if(focus)focusEl(`[data-a="${focus}"]`);
 }
