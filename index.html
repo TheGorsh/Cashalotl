@@ -63,7 +63,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .nh{display:flex;justify-content:space-between;align-items:center}.nh h3,.nh2{font-size:13px;color:var(--mute);margin:10px 4px 6px}
 .xpt{color:var(--lebFg)}
 .lvh{background:var(--lebBg);color:var(--lebFg);border-radius:24px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.lva{position:relative}.lva .axo{width:140px}.lvn.big{position:absolute;right:-18px;top:-6px;width:48px;height:48px;font-size:22px;border:4px solid var(--lebBg)}
+.lva{position:relative}.lva .axo{width:140px}.lvn.lvbig{position:absolute;right:-18px;top:-6px;width:50px;height:50px;font-size:23px;border:4px solid var(--lebBg);background:#6544b8;color:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25)}
 .lvh h2{margin:0;font-size:30px;line-height:1.1}.lvh p{margin:0;font-weight:700}
 .lvb.wide{width:100%;flex:none;height:12px;background:var(--panel)}
 .lvr{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700}
@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.2';
+const APP_VERSION='1.3.3';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -559,7 +559,7 @@ function checkAch(){
     ACH.forEach(a=>{if(g.ach[a.id])return;const[x,mx]=a.p(c);if(x>=mx){g.ach[a.id]={at:Date.now()};changed=true;won.push(a.name);
       note({type:'ach',ref:a.id,title:`${a.name} freigeschaltet`,text:a.desc,med:a.med,xp:a.xp});addXP(a.xp,'Achievement: '+a.name)}});
     MILES.forEach(m=>{const t=tierOf(m.v(c)),old=g.ach[m.id]?.tier||0;if(t>old){g.ach[m.id]={tier:t,at:Date.now()};changed=true;
-      for(let i=old;i<t;i++){const T=TIERS[i];won.push(`${m.name} ${T[1]}`);note({type:'ach',ref:m.id,title:`${m.name}: Stufe ${i+1} erreicht`,text:`${T[1]} geknackt`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
+      for(let i=old;i<t;i++){const T=TIERS[i];won.push(`${m.name} ${T[1]}`);note({type:'ach',ref:m.id,title:`${m.name}: ${T[1]} geknackt`,text:`Neuer Meilenstein bei ${m.id==='rev'?'den Einnahmen':'den Ausgaben'}`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
   }
   if(won.length&&!quiet)toast(won.length===1?`Achievement: ${won[0]}!`:`${won.length} Achievements freigeschaltet!`);
 }
@@ -639,7 +639,7 @@ function openLevel(focus){
   const got=ACH.filter(a=>g.ach[a.id]).sort((p,q)=>g.ach[q.id].at-g.ach[p.id].at).slice(0,6);
   const rows=[['Buchung eintragen','höchstens 50 XP pro Tag','+5 XP'],['Einkommen eingetragen','einmal pro Monat','+10 XP'],['Monat im Plus abgeschlossen','','+100 XP'],['Sparbonus','je 100 € Überschuss, bis 150 XP','+10 XP'],['Rückblick angesehen','','+20 XP'],['Backup erstellt','einmal pro Monat','+15 XP'],['Achievement freigeschaltet','je nach Medaille','+20 bis +300 XP']];
   open(`<div class="sh"><span></span>${xBtn}</div>
-    <div class="lvh" id="lvhero"><div class="lva">${AXO}<span class="lvn big">${L.n}</span></div><h2>${esc(L.name)}</h2><p>Level ${L.n}</p>
+    <div class="lvh" id="lvhero"><div class="lva">${AXO}<span class="lvn lvbig">${L.n}</span></div><h2>${esc(L.name)}</h2><p>Level ${L.n}</p>
       <span class="lvb wide"><i style="width:${pct}%"></i></span><div class="lvr"><span>${g.xp.toLocaleString('de-DE')} XP</span><span>${L.to?`Level ${L.n+1} ab ${L.to.toLocaleString('de-DE')} XP`:'Maximum erreicht'}</span></div></div>
     ${nx?`<button class="nxa" id="nxa">${medImg(nx.a.med,true,24)}<span class="at"><small>Als Nächstes</small><b>${esc(nx.a.name)}</b><span class="pb"><i style="width:${(nx.r*100).toFixed(0)}%"></i></span><small>${nx.a.money?`${f(nx.x)} / ${f(nx.mx)}`:`${Math.floor(nx.x)} / ${nx.mx}`}</small></span><b>+${nx.a.xp} XP</b></button>`:''}
     <div class="crd"><h3>So sammelst du XP</h3><ul class="xr">${rows.map(r=>`<li><span>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</span><b>${r[2]}</b></li>`).join('')}</ul></div>
@@ -656,7 +656,7 @@ function openAch(focus){
   const g=G(),c=stats(),grps=[...new Set(ACH.map(a=>a.grp))];
   const xpSum=ACH.filter(a=>g.ach[a.id]).reduce((s,a)=>s+a.xp,0)+MILES.reduce((s,m)=>s+TIERS.slice(0,g.ach[m.id]?.tier||0).reduce((t,T)=>t+T[3],0),0);
   const mile=m=>{const v=m.v(c),t=tierOf(v),nx=TIERS[t],lo=t?TIERS[t-1][0]:0;
-    return `<li class="ar" data-a="${m.id}">${medImg(t?TIERS[t-1][2]:TIERS[0][2],!t)}<span class="at"><b>${m.name}${t?` · Stufe ${t} von 5`:''}</b><span>${nx?`${t?'Nächste Stufe':'Erste Stufe'}: ${nx[1]} ${m.id==='rev'?'Einnahmen':'Ausgaben'} insgesamt`:'Alle Stufen geschafft'}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${f(v)} / ${nx[1]}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:'fertig'}</b></li>`};
+    return `<li class="ar" data-a="${m.id}">${medImg(t?TIERS[t-1][2]:TIERS[0][2],!t)}<span class="at"><b>${m.name}</b><span>${t?`${TIERS[t-1][1]} geknackt`:'Noch kein Meilenstein'}${nx?` · nächster Meilenstein: ${nx[1]}`:''}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${f(v)} / ${nx[1]}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:''}</b></li>`};
   open(`<div class="sh"><h2>Achievements</h2>${xBtn}</div>
     <div class="ahd">${medImg('goldRos',false,26)}<div><b class="num">${achCount()} von ${achTotal}</b><span>freigeschaltet · zusammen +${xpSum.toLocaleString('de-DE')} XP</span><span class="pb"><i style="width:${Math.round(achCount()/achTotal*100)}%"></i></span></div></div>
     ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr&&(!a.secret||G().ach[a.id])).map(a=>achRow(a,c)).join('')}${gr==='Fleißig buchen'?MILES.map(mile).join(''):''}</ul></div>`).join('')}
