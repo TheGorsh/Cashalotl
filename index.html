@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.4.1';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -553,9 +553,9 @@ const ACH=[
  {grp:'Gute Gewohnheiten',id:'groc',name:'Einkaufsprofi',desc:'Lebensmittel 3 Monate in Folge günstiger als im Vormonat',med:'silber',xp:50,p:c=>[c.groc,3]},
  {grp:'Gute Gewohnheiten',id:'rev6',name:'Rückblicker',desc:'6 Monatsrückblicke angesehen',med:'silber',xp:50,p:c=>[G().st.reviews||0,6]},
  {grp:'Gute Gewohnheiten',id:'year',name:'Jahresabschluss',desc:'Den ersten Jahresrückblick angesehen',med:'silberRos',xp:200,p:c=>one(G().st.yreviews>0)},
- {grp:'Besonders',id:'legend',name:'Cashalotl-Legende',desc:'Das höchste Level erreicht',hint:'Ganz oben angekommen.',med:'goldRos',xp:300,secret:true,p:c=>[lvl(G().xp).n,10]},
  {grp:'Feiertage',id:'xmas',name:'Frohe Weihnachten',desc:'Eine Buchung an Weihnachten (24. bis 26. Dezember)',med:'silberStern',xp:50,p:c=>one(['12-24','12-25','12-26'].some(d=>c.days.has(d)))},
  {grp:'Feiertage',id:'newyear',name:'Prosit Neujahr',desc:'Eine Buchung an Silvester oder Neujahr',med:'goldStern',xp:50,p:c=>one(c.days.has('12-31')||c.days.has('01-01'))},
+ {grp:'Besonders',id:'legend',name:'Cashalotl-Legende',desc:'Das höchste Level erreicht',hint:'Ganz oben angekommen.',med:'goldRos',xp:300,secret:true,p:c=>[lvl(G().xp).n,10]},
  {grp:'Besonders',id:'raise',name:'Gehaltserhöhung',desc:'Mehr Einkommen als im Vormonat',med:'gold',xp:100,p:c=>one(c.raise)},
  {grp:'Besonders',id:'pfand',name:'Pfandkönig',desc:'Pfand zurückgebracht und gebucht',hint:'Klimpert in Flaschen.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('pfand'))},
  {grp:'Besonders',id:'kino',name:'Großes Kino',desc:'Einen Kinobesuch gebucht',hint:'Popcorn inklusive.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('kino','cinema','cinemaxx','ufa'))},
