@@ -241,7 +241,7 @@ body.neutral .ct{border-color:var(--line)}
 
 <script>
 {
-const APP_VERSION='1.3.7';
+const APP_VERSION='1.4.0';
 const KEY='ausgaben-v1';
 const IN_APP=location.protocol==='https:'&&window.self===window.top;
 const $=i=>document.getElementById(i);
@@ -517,7 +517,10 @@ const xpLeft=()=>{const g=G(),L=lvl(g.xp);return L.to?` · noch ${L.to-g.xp} XP 
 function stats(){
   const ks=Object.keys(S.months).sort(),nk=nowK();
   const all=ks.map(k=>({k,m:S.months[k]}));
-  const c={n:0,extras:0,income:false,rev:0,spend:0};
+  const c={n:0,extras:0,income:false,rev:0,spend:0,txt:[],days:new Set()};
+  all.forEach(({m})=>[...m.entries,...(m.extra||[])].forEach(e=>{if(e.desc)c.txt.push(e.desc.toLowerCase());if(e.date)c.days.add(e.date.slice(5))}));
+  c.has=(...w)=>c.txt.some(t=>w.some(x=>t.includes(x)));
+  c.raise=ks.some(k=>{const m=S.months[k],p=S.months[shift(k,-1)];return m.income!=null&&p&&p.income!=null&&m.income>p.income});
   all.forEach(({m})=>{c.n+=m.entries.length;c.extras+=(m.extra||[]).length;if(m.income!=null)c.income=true;c.rev+=(m.income||0)+sum(m.extra||[]);c.spend+=sum(m.entries)});
   const closed=all.filter(({k,m})=>k<nk&&m.income!=null).map(({k,m})=>{const t=sum(m.entries);return{k,diff:m.income-t,q:m.income>0?(m.income-t)/m.income:0,leb:sum(m.entries.filter(e=>e.cat==='leb')),vr:sum(m.entries.filter(e=>e.cat==='var')),n:m.entries.length}});
   const byK=Object.fromEntries(closed.map(x=>[x.k,x]));
@@ -538,9 +541,7 @@ const ACH=[
  {grp:'Erste Schritte',id:'cat',name:'Eigene Ordnung',desc:'Eine eigene Kategorie angelegt',med:'bronze',xp:20,p:c=>one(G().st.cats>0||S.cats.some(x=>!DEF.some(d=>d.id===x.id)))},
  {grp:'Erste Schritte',id:'backup',name:'Doppelt hält besser',desc:'Erstes Backup exportiert',med:'bronze',xp:20,p:c=>one(G().st.backups>0)},
  {grp:'Erste Schritte',id:'pdf',name:'Schwarz auf Weiß',desc:'Ersten PDF-Export erstellt',med:'bronze',xp:20,p:c=>one(G().st.pdfs>0)},
- {grp:'Fleißig buchen',id:'n100',name:'Buchhalter',desc:'100 Buchungen eingetragen',med:'silber',xp:50,p:c=>[c.n,100]},
  {grp:'Fleißig buchen',id:'fix3',name:'Fixstarter',desc:'Fixkosten 3-mal aus dem Vormonat übernommen',med:'silber',xp:50,p:c=>[G().st.fix||0,3]},
- {grp:'Fleißig buchen',id:'n500',name:'Bilanzprofi',desc:'500 Buchungen eingetragen',med:'gold',xp:100,p:c=>[c.n,500]},
  {grp:'Fleißig buchen',id:'gap',name:'Lückenlos',desc:'12 Monate am Stück mit Einkommen und Buchungen',med:'gold',xp:100,p:c=>[c.gap,12]},
  {grp:'Sparen',id:'plus1',name:'Im Plus',desc:'Erster Monat mit Überschuss',med:'bronze',xp:20,p:c=>one(c.plusMonths>0)},
  {grp:'Sparen',id:'plus3',name:'Dreierpack',desc:'3 Monate in Folge im Plus',med:'silberStern',xp:75,p:c=>[c.streak,3]},
@@ -553,19 +554,29 @@ const ACH=[
  {grp:'Gute Gewohnheiten',id:'rev6',name:'Rückblicker',desc:'6 Monatsrückblicke angesehen',med:'silber',xp:50,p:c=>[G().st.reviews||0,6]},
  {grp:'Gute Gewohnheiten',id:'year',name:'Jahresabschluss',desc:'Den ersten Jahresrückblick angesehen',med:'silberRos',xp:200,p:c=>one(G().st.yreviews>0)},
  {grp:'Besonders',id:'legend',name:'Cashalotl-Legende',desc:'Das höchste Level erreicht',hint:'Ganz oben angekommen.',med:'goldRos',xp:300,secret:true,p:c=>[lvl(G().xp).n,10]},
- {grp:'Besonders',id:'pfand',name:'Pfandkönig',desc:'10 zusätzliche Einnahmen eingetragen',hint:'Klimpert in Flaschen.',med:'silberX',xp:50,secret:true,p:c=>[c.extras,10]},
+ {grp:'Feiertage',id:'xmas',name:'Frohe Weihnachten',desc:'Eine Buchung an Weihnachten (24. bis 26. Dezember)',med:'silberStern',xp:50,p:c=>one(['12-24','12-25','12-26'].some(d=>c.days.has(d)))},
+ {grp:'Feiertage',id:'newyear',name:'Prosit Neujahr',desc:'Eine Buchung an Silvester oder Neujahr',med:'goldStern',xp:50,p:c=>one(c.days.has('12-31')||c.days.has('01-01'))},
+ {grp:'Besonders',id:'raise',name:'Gehaltserhöhung',desc:'Mehr Einkommen als im Vormonat',med:'gold',xp:100,p:c=>one(c.raise)},
+ {grp:'Besonders',id:'pfand',name:'Pfandkönig',desc:'Pfand zurückgebracht und gebucht',hint:'Klimpert in Flaschen.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('pfand'))},
+ {grp:'Besonders',id:'kino',name:'Großes Kino',desc:'Einen Kinobesuch gebucht',hint:'Popcorn inklusive.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('kino','cinema','cinemaxx','ufa'))},
+ {grp:'Besonders',id:'tank',name:'Volltanken',desc:'Eine Tankfüllung gebucht',hint:'Riecht nach Benzin.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('tank','benzin','diesel','sprit','aral','shell','esso'))},
+ {grp:'Besonders',id:'bahn',name:'Bitte einsteigen',desc:'Bahn oder Deutschlandticket gebucht',hint:'Kann sich verspäten.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('deutschlandticket','d-ticket','dticket','bahn','hvv','fahrkarte'))},
+ {grp:'Besonders',id:'pflanze',name:'Grüner Daumen',desc:'Pflanzen gekauft',hint:'Es grünt so grün.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('pflanz','blume','garten','gärtner','samen','dehner'))},
+ {grp:'Besonders',id:'amazon',name:'Paketbote',desc:'Bei Amazon bestellt',hint:'Kommt im braunen Karton.',med:'silberX',xp:50,secret:true,p:c=>one(c.has('amazon'))},
  {grp:'Besonders',id:'ascetic',name:'Asketisch',desc:'Ein Monat ganz ohne variable Kosten',hint:'Manchmal ist nichts das Beste.',med:'goldX',xp:100,secret:true,p:c=>one(c.ascetic)},
 ];
 const TIERS=[[1e3,'1.000 €','bronze',20],[1e4,'10.000 €','silber',50],[1e5,'100.000 €','gold',100],[1e6,'1 Mio. €','goldRos',150],[1e7,'10 Mio. €','goldRos',300]];
-const MILES=[{id:'rev',name:'Umsatz',desc:'Alle Einnahmen zusammen: Einkommen und zusätzliche Einnahmen',v:c=>c.rev,bg:'--incBg',fg:'--incFg'},{id:'spend',name:'Ausgaben',desc:'Alle gebuchten Ausgaben zusammen',v:c=>c.spend,bg:'--varBg',fg:'--varFg'}];
-const tierOf=v=>TIERS.filter(t=>v>=t[0]).length;
+const BOOK_T=[[10,'10 Buchungen','bronze',20],[100,'100 Buchungen','silber',50],[500,'500 Buchungen','gold',100],[1000,'1.000 Buchungen','goldRos',150],[5000,'5.000 Buchungen','goldRos',300]];
+const MILES=[{id:'books',name:'Buchhalter',T:BOOK_T,cnt:true,v:c=>c.n,bg:'--fixBg',fg:'--fixFg'},{id:'rev',T:TIERS,name:'Umsatz',desc:'Alle Einnahmen zusammen: Einkommen und zusätzliche Einnahmen',v:c=>c.rev,bg:'--incBg',fg:'--incFg'},{id:'spend',T:TIERS,name:'Ausgaben',desc:'Alle gebuchten Ausgaben zusammen',v:c=>c.spend,bg:'--varBg',fg:'--varFg'}];
+const tierOf=(v,T=TIERS)=>T.filter(t=>v>=t[0]).length;
+const done=m=>m.cnt?'geschafft':'geknackt';
 function checkAch(){
   const g=G();let changed=true,loops=0;const won=[];
   while(changed&&loops++<4){changed=false;const c=stats();
     ACH.forEach(a=>{if(g.ach[a.id])return;const[x,mx]=a.p(c);if(x>=mx){g.ach[a.id]={at:Date.now()};changed=true;won.push(a.name);
       note({type:'ach',ref:a.id,title:`${a.name} freigeschaltet`,text:a.desc,med:a.med,xp:a.xp});addXP(a.xp,'Achievement: '+a.name)}});
-    MILES.forEach(m=>{const t=tierOf(m.v(c)),old=g.ach[m.id]?.tier||0;if(t>old){g.ach[m.id]={tier:t,at:Date.now()};changed=true;
-      for(let i=old;i<t;i++){const T=TIERS[i];won.push(`${m.name} ${T[1]}`);note({type:'ach',ref:m.id,title:`${m.name}: ${T[1]} geknackt`,text:`Neuer Meilenstein bei ${m.id==='rev'?'den Einnahmen':'den Ausgaben'}`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
+    MILES.forEach(m=>{const t=tierOf(m.v(c),m.T),old=g.ach[m.id]?.tier||0;if(t>old){g.ach[m.id]={tier:t,at:Date.now()};changed=true;
+      for(let i=old;i<t;i++){const T=m.T[i];won.push(`${m.name}: ${T[1]}`);note({type:'ach',ref:m.id,title:`${m.name}: ${T[1]} ${done(m)}`,text:m.cnt?'Neuer Meilenstein beim Buchen':`Neuer Meilenstein bei ${m.id==='rev'?'den Einnahmen':'den Ausgaben'}`,med:T[2],xp:T[3]});addXP(T[3],`Meilenstein: ${m.name} ${T[1]}`)}}});
   }
   if(won.length&&!quiet)toast(won.length===1?`Achievement: ${won[0]}!`:`${won.length} Achievements freigeschaltet!`);
 }
@@ -661,9 +672,9 @@ function openLevel(focus){
 /* ---------- Achievements ---------- */
 function openAch(focus){
   const g=G(),c=stats(),grps=[...new Set(ACH.map(a=>a.grp))];
-  const xpSum=ACH.filter(a=>g.ach[a.id]).reduce((s,a)=>s+a.xp,0)+MILES.reduce((s,m)=>s+TIERS.slice(0,g.ach[m.id]?.tier||0).reduce((t,T)=>t+T[3],0),0);
-  const mile=m=>{const v=m.v(c),t=tierOf(v),nx=TIERS[t],lo=t?TIERS[t-1][0]:0;
-    return `<li class="ar" data-a="${m.id}">${medImg(t?TIERS[t-1][2]:TIERS[0][2],!t)}<span class="at"><b>${m.name}</b><span>${t?`${TIERS[t-1][1]} geknackt`:'Noch kein Meilenstein'}${nx?` · nächster Meilenstein: ${nx[1]}`:''}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${f(v)} / ${nx[1]}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:''}</b></li>`};
+  const xpSum=ACH.filter(a=>g.ach[a.id]).reduce((s,a)=>s+a.xp,0)+MILES.reduce((s,m)=>s+m.T.slice(0,g.ach[m.id]?.tier||0).reduce((t,T)=>t+T[3],0),0);
+  const mile=m=>{const T=m.T,v=m.v(c),t=tierOf(v,T),nx=T[t],lo=t?T[t-1][0]:0;
+    return `<li class="ar" data-a="${m.id}">${medImg(t?T[t-1][2]:T[0][2],!t)}<span class="at"><b>${m.name}</b><span>${t?`${T[t-1][1]} ${done(m)}`:'Noch kein Meilenstein'}${nx?` · nächster Meilenstein: ${nx[1]}`:''}</span>${nx?`<span class="pb"><i style="width:${Math.min(100,(v-lo)/(nx[0]-lo)*100).toFixed(0)}%"></i></span><small>${m.cnt?`${v.toLocaleString('de-DE')} / ${nx[0].toLocaleString('de-DE')}`:`${f(v)} / ${nx[1]}`}</small>`:''}</span><b class="ax${t?' got':''}">${nx?`+${nx[3]} XP`:''}</b></li>`};
   open(`<div class="sh"><h2>Achievements</h2>${xBtn}</div>
     <div class="ahd">${medImg('goldRos',false,26)}<div><b class="num">${achCount()} von ${achTotal}</b><span>freigeschaltet · zusammen +${xpSum.toLocaleString('de-DE')} XP</span><span class="pb"><i style="width:${Math.round(achCount()/achTotal*100)}%"></i></span></div></div>
     ${grps.map(gr=>`<div class="crd"><h3>${gr}</h3><ul class="al">${ACH.filter(a=>a.grp===gr&&(!a.secret||G().ach[a.id])).map(a=>achRow(a,c)).join('')}${gr==='Fleißig buchen'?MILES.map(mile).join(''):''}</ul></div>`).join('')}
@@ -877,7 +888,7 @@ $('gear').onclick=()=>openSettings();
 openNotes=screen(openNotes);openLevel=screen(openLevel);openAch=screen(openAch);openMonthReview=screen(openMonthReview);openYearReview=screen(openYearReview);openSettings=screen(openSettings);openCat=screen(openCat);startFlow=screen(startFlow);startExtra=screen(startExtra);openPdf=screen(openPdf);
 
 applyTheme();
-{const fresh=!S.g;quiet=fresh;G();if(fresh){const xp0=G().xp;checkAch();const n=achCount();if(n)note({type:'info',force:true,title:'Willkommen beim Levelsystem',text:`${n} Achievement${n===1?'':'s'} für deine bisherigen Einträge freigeschaltet (+${G().xp-xp0} XP).`})}quiet=false;gameReady=true;reviewsTick();saveRaw()}
+{const fresh=!S.g;quiet=fresh;G();{const g=G();if(!g.ach.books&&(g.ach.n100||g.ach.n500))g.ach.books={tier:g.ach.n500?3:2,at:Date.now()};delete g.ach.n100;delete g.ach.n500}if(fresh){const xp0=G().xp;checkAch();const n=achCount();if(n)note({type:'info',force:true,title:'Willkommen beim Levelsystem',text:`${n} Achievement${n===1?'':'s'} für deine bisherigen Einträge freigeschaltet (+${G().xp-xp0} XP).`})}quiet=false;gameReady=true;reviewsTick();saveRaw()}
 render();
 setInterval(reviewsTick,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reviewsTick()});

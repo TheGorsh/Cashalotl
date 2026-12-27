@@ -9,7 +9,7 @@ Haushaltsbuch als Web-App fürs Handy: Einkommen eintragen, jede Ausgabe einzeln
 - Fixkosten und Einkommen aus dem Vormonat übernehmen
 - Zusätzliche Einnahmen zur Information
 - Monats- und Jahresrückblick ab 9:00 am Folgetag (ohne Server, beim Öffnen der App)
-- Glocke mit Benachrichtigungen, Levelsystem mit XP, Achievements, Meilensteinen und geheimen Achievements
+- Glocke mit Benachrichtigungen, Levelsystem mit XP, Achievements, Meilensteinen (Buchungen, Umsatz, Ausgaben), Feiertags- und geheimen Achievements
 - Farbschemas Pastell und Neutral, jeweils hell und dunkel
 - Export: Backup (.json), Excel (.xlsx), PDF in DIN A4 mit Zeitraumwahl
 - Läuft offline, Daten bleiben nur auf dem Gerät
